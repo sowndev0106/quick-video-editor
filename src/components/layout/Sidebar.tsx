@@ -132,28 +132,42 @@ export function Sidebar() {
 }
 
 function RandomPicker() {
-  const { selectRandom } = useMusicStore();
-  const { selectedTracks, clearTracks } = useSelectionStore();
+  const { filters } = useMusicStore();
+  const { selectedTracks, addTracks, clearTracks } = useSelectionStore();
   const [customCount, setCustomCount] = useState("");
   const [lastRandomCount, setLastRandomCount] = useState<number | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleRandom = async (count: number) => {
-    setLastRandomCount(count);
-    await selectRandom(count);
+    setIsLoading(true);
+    try {
+      setLastRandomCount(count);
+      // Get random tracks from service directly and add to selection store
+      const { musicService } = await import("@/services");
+      const randomTracks = await musicService.getRandom({
+        count,
+        categoryIds: filters.categoryIds.length > 0 ? filters.categoryIds : undefined,
+        excludeIds: selectedTracks.map(t => t.id),
+      });
+      if (randomTracks.length > 0) {
+        addTracks(randomTracks);
+      }
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleCustomRandom = async () => {
     const count = parseInt(customCount, 10);
     if (count > 0) {
-      setLastRandomCount(count);
-      await selectRandom(count);
+      await handleRandom(count);
     }
   };
 
   const handleReRandom = async () => {
     if (lastRandomCount === null) return;
     clearTracks();
-    await selectRandom(lastRandomCount);
+    await handleRandom(lastRandomCount);
   };
 
   return (
@@ -166,6 +180,7 @@ function RandomPicker() {
             variant="secondary"
             size="sm"
             onClick={() => handleRandom(count)}
+            disabled={isLoading}
           >
             {count}
           </Button>
@@ -185,7 +200,7 @@ function RandomPicker() {
           variant="secondary"
           size="sm"
           onClick={handleCustomRandom}
-          disabled={!customCount || parseInt(customCount, 10) <= 0}
+          disabled={isLoading || !customCount || parseInt(customCount, 10) <= 0}
         >
           Pick
         </Button>
@@ -194,6 +209,7 @@ function RandomPicker() {
             variant="ghost"
             size="sm"
             onClick={handleReRandom}
+            disabled={isLoading}
             title="Re-randomize with same count"
           >
             Re-random

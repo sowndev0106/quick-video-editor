@@ -150,8 +150,16 @@ impl<'a> MusicRepository<'a> {
             format!("WHERE {}", conditions.join(" AND "))
         };
 
-        // Sort
-        let sort_by = filters.sort_by.as_deref().unwrap_or("created_at");
+        // Sort - convert camelCase to snake_case for database column names
+        let sort_by_input = filters.sort_by.as_deref().unwrap_or("createdAt");
+        let sort_by = match sort_by_input {
+            "createdAt" => "created_at",
+            "updatedAt" => "updated_at",
+            "duration" | "durationMs" => "duration_ms",
+            "fileSize" => "file_size",
+            "sampleRate" => "sample_rate",
+            other => other, // title, artist, etc. are the same
+        };
         let sort_order = filters.sort_order.as_deref().unwrap_or("desc");
         let order_clause = format!("ORDER BY {} {}", sort_by, sort_order.to_uppercase());
 

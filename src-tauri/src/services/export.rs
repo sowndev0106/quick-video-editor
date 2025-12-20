@@ -78,6 +78,12 @@ impl ExportService {
         // Input 1 (optional): Intro video
         if let Some(intro) = intro {
             intro_input_index = Some(input_index);
+            // For WebM VP9 with alpha, we need to specify the decoder explicitly
+            // otherwise FFmpeg won't decode the alpha channel properly
+            if intro.has_alpha && intro.path.to_lowercase().ends_with(".webm") {
+                input_args.push("-c:v".to_string());
+                input_args.push("libvpx-vp9".to_string());
+            }
             input_args.push("-i".to_string());
             input_args.push(intro.path.clone());
             input_index += 1;
@@ -140,12 +146,24 @@ impl ExportService {
             };
 
             let intro_delay_secs = intro_delay_ms as f64 / 1000.0;
+            let intro_end_secs = intro_delay_secs + (intro.duration_ms as f64 / 1000.0);
 
-            filter_parts.push(format!(
-                "[vmain][vintro]overlay=enable='between(t,{},{})':eof_action=pass[vfinal];",
-                intro_delay_secs,
-                intro_delay_secs + (intro.duration_ms as f64 / 1000.0)
-            ));
+            // For intro with alpha channel, we need to:
+            // 1. Convert vmain to format that supports alpha for proper blending
+            // 2. Use overlay with proper alpha handling
+            if intro.has_alpha {
+                filter_parts.push(format!(
+                    "[vmain]format=yuva420p[vmain_alpha];[vmain_alpha][vintro]overlay=enable='between(t,{},{})':eof_action=pass:format=auto[vfinal_alpha];[vfinal_alpha]format=yuv420p[vfinal];",
+                    intro_delay_secs,
+                    intro_end_secs
+                ));
+            } else {
+                filter_parts.push(format!(
+                    "[vmain][vintro]overlay=enable='between(t,{},{})':eof_action=pass[vfinal];",
+                    intro_delay_secs,
+                    intro_end_secs
+                ));
+            }
 
             "vfinal"
         } else {
@@ -237,8 +255,11 @@ impl ExportService {
     ) -> String {
         // Scale intro to match output, preserving alpha if present
         if intro.has_alpha {
+            // If intro has alpha channel (WebM VP9 with alpha), use colorkey to remove black background
+            // This handles videos exported from software that encode black as transparent
+            // colorkey: color=black, similarity=0.1 (10%), blend=0.1 (soft edges)
             format!(
-                "[{}:v]scale={}:{},fps={},format=yuva420p[vintro]",
+                "[{}:v]scale={}:{},fps={},colorkey=black:0.1:0.1,format=yuva420p[vintro]",
                 input_index, output_width, output_height, fps
             )
         } else {
@@ -252,13 +273,14 @@ impl ExportService {
     /// Export video with progress callback
     pub async fn export_video(
         &self,
+        job_id: &str,
         settings: &ExportSettings,
         video: &VideoInfo,
         intro: Option<&IntroInfo>,
         music_tracks: &[MusicInfo],
         progress_sender: mpsc::Sender<ExportProgress>,
     ) -> AppResult<()> {
-        let job_id = uuid::Uuid::new_v4().to_string();
+        let job_id = job_id.to_string();
 
         // Calculate total audio duration
         let total_audio_duration_ms: i64 = music_tracks.iter().map(|m| m.duration_ms).sum();

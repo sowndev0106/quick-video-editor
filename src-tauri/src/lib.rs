@@ -5,7 +5,7 @@ pub mod models;
 pub mod services;
 pub mod state;
 
-use commands::ExportState;
+use commands::{ExportState, PreviewState};
 use db::{get_database_path, init_database};
 use state::AppState;
 
@@ -28,6 +28,7 @@ pub fn run() {
     let conn = init_database(&db_path).expect("Failed to initialize database");
     let app_state = AppState::new(conn);
     let export_state = ExportState::new();
+    let preview_state = PreviewState::new();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -36,6 +37,7 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .manage(app_state)
         .manage(export_state)
+        .manage(preview_state)
         .invoke_handler(tauri::generate_handler![
             // Video commands
             commands::import_video,
@@ -72,6 +74,12 @@ pub fn run() {
             commands::estimate_export_size,
             commands::cleanup_export_job,
             commands::batch_export,
+            // Preview commands
+            commands::generate_preview,
+            commands::cancel_preview,
+            commands::get_preview_timeline,
+            commands::cleanup_previews,
+            commands::has_cached_preview,
             // Project commands
             commands::create_project,
             commands::get_project,

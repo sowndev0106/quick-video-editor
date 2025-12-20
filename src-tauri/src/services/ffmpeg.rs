@@ -39,6 +39,12 @@ struct FFprobeStream {
     r_frame_rate: Option<String>,
     sample_rate: Option<String>,
     pix_fmt: Option<String>,
+    tags: Option<FFprobeStreamTags>,
+}
+
+#[derive(Debug, Deserialize)]
+struct FFprobeStreamTags {
+    alpha_mode: Option<String>,
 }
 
 pub struct FFmpegService {
@@ -136,11 +142,20 @@ impl FFmpegService {
                             }
                         }
 
-                        // Check for alpha channel
-                        if let Some(pix_fmt) = stream.pix_fmt {
+                        // Check for alpha channel via pixel format
+                        if let Some(ref pix_fmt) = stream.pix_fmt {
                             info.has_alpha = pix_fmt.contains("rgba") ||
                                 pix_fmt.contains("yuva") ||
                                 pix_fmt.contains("argb");
+                        }
+
+                        // Also check alpha_mode tag (used by VP9/WebM with alpha)
+                        if let Some(ref tags) = stream.tags {
+                            if let Some(ref alpha_mode) = tags.alpha_mode {
+                                if alpha_mode == "1" {
+                                    info.has_alpha = true;
+                                }
+                            }
                         }
                     }
                     Some("audio") => {

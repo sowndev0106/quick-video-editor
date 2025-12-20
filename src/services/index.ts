@@ -5,5 +5,6 @@ export * from "./musicService";
 export * from "./categoryService";
 export * from "./projectService";
 export * from "./exportService";
+export * from "./previewService";
 export * from "./fileService";
 export * from "./systemService";

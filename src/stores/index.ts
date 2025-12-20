@@ -6,4 +6,5 @@ export * from "./selectionStore";
 export * from "./uiStore";
 export * from "./audioPlayerStore";
 export * from "./exportStore";
+export * from "./previewStore";
 export * from "./settingsStore";

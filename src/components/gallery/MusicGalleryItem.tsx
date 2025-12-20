@@ -3,7 +3,7 @@ import { Play, Pause, ListPlus, ListMinus, Tag, Trash2 } from "lucide-react";
 import { MusicTrack } from "@/types";
 import { CategoryChip } from "@/components/category/CategoryChip";
 import { ContextMenu } from "@/components/ui";
-import { formatDuration } from "@/utils";
+import { formatDuration, formatFileSize, getFileExtension } from "@/utils";
 import { cn } from "@/utils";
 
 interface MusicGalleryItemProps {
@@ -106,9 +106,19 @@ export const MusicGalleryItem = memo(function MusicGalleryItem({
           <p className="text-sm text-gray-500 text-center truncate">
             {track.artist || "Unknown Artist"}
           </p>
-          <p className="text-xs text-gray-400 text-center mt-1">
-            {formatDuration(track.durationMs)}
-          </p>
+          <div className="flex items-center justify-center gap-2 mt-1">
+            <span className="text-xs text-gray-400">
+              {formatDuration(track.durationMs)}
+            </span>
+            <span className="text-xs text-gray-300">•</span>
+            <span className="text-xs text-gray-400">
+              {getFileExtension(track.filePath)}
+            </span>
+            <span className="text-xs text-gray-300">•</span>
+            <span className="text-xs text-gray-400">
+              {formatFileSize(track.fileSize)}
+            </span>
+          </div>
 
           {/* Categories */}
           {track.categories.length > 0 && (
@@ -178,10 +188,18 @@ export const MusicGalleryItem = memo(function MusicGalleryItem({
           )}
         </div>
 
-        {/* Duration */}
-        <span className="text-sm text-gray-500 tabular-nums flex-shrink-0">
-          {formatDuration(track.durationMs)}
-        </span>
+        {/* File info and Duration */}
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded">
+            {getFileExtension(track.filePath)}
+          </span>
+          <span className="text-xs text-gray-400">
+            {formatFileSize(track.fileSize)}
+          </span>
+          <span className="text-sm text-gray-500 tabular-nums">
+            {formatDuration(track.durationMs)}
+          </span>
+        </div>
       </div>
     </ContextMenu>
   );

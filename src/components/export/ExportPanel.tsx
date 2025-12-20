@@ -11,10 +11,14 @@ import {
   X,
   Settings,
   FolderOpen,
+  Eye,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { useVideoStore, useSelectionStore } from "@/stores";
 import { Button, Modal } from "@/components/ui";
 import { IntroPositionSelector } from "./IntroPositionSelector";
+import { PreviewPanel } from "@/components/preview";
 import type { ExportSettings, Resolution, AspectRatioHandling, ExportProgress } from "@/types";
 import { formatDuration, formatFileSize } from "@/utils";
 import { invoke } from "@tauri-apps/api/core";
@@ -56,7 +60,9 @@ export function ExportPanel() {
 
   const [isExporting, setIsExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
+  const [currentJobId, setCurrentJobId] = useState<string | null>(null);
   const [estimatedSize, setEstimatedSize] = useState<number | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
 
   const selectedVideo = videos.find((v) => v.id === selectedVideoId);
   const selectedIntro = intros.find((i) => i.id === selectedIntroId);
@@ -77,12 +83,18 @@ export function ExportPanel() {
       setExportProgress(event.payload);
       if (event.payload.status === "Completed") {
         setIsExporting(false);
+        setExportProgress(null);
+        setCurrentJobId(null);
         toast.success("Export completed successfully!");
       } else if (event.payload.status === "Failed") {
         setIsExporting(false);
+        setExportProgress(null);
+        setCurrentJobId(null);
         toast.error(event.payload.error || "Export failed");
       } else if (event.payload.status === "Cancelled") {
         setIsExporting(false);
+        setExportProgress(null);
+        setCurrentJobId(null);
         toast("Export cancelled");
       }
     });
@@ -140,9 +152,11 @@ export function ExportPanel() {
 
     setIsExporting(true);
     setExportProgress(null);
+    setCurrentJobId(null);
 
     try {
-      await invoke("start_export", { settings });
+      const jobId = await invoke<string>("start_export", { settings });
+      setCurrentJobId(jobId);
     } catch (error) {
       setIsExporting(false);
       toast.error(`Failed to start export: ${error}`);
@@ -150,13 +164,18 @@ export function ExportPanel() {
   };
 
   const handleCancelExport = async () => {
-    if (exportProgress?.jobId) {
+    const jobId = currentJobId || exportProgress?.jobId;
+    if (jobId) {
       try {
-        await invoke("cancel_export", { jobId: exportProgress.jobId });
+        await invoke("cancel_export", { jobId });
       } catch (error) {
         toast.error(`Failed to cancel export: ${error}`);
       }
     }
+    // Close the modal immediately
+    setIsExporting(false);
+    setExportProgress(null);
+    setCurrentJobId(null);
   };
 
   const canExport = selectedVideoId && selectedTracks.length > 0 && settings.outputPath;
@@ -361,12 +380,67 @@ export function ExportPanel() {
           </div>
         </div>
 
-        {/* Estimated Size */}
-        {estimatedSize && (
-          <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-            <p className="text-sm text-gray-600">
-              Estimated output size: <span className="font-medium">{formatFileSize(estimatedSize)}</span>
-            </p>
+        {/* Output Info - Duration & Estimated Size */}
+        {selectedTracks.length > 0 && (
+          <div className="mt-6 p-4 bg-linear-to-r from-indigo-50 to-purple-50 rounded-lg border border-indigo-200">
+            <h3 className="text-sm font-medium text-indigo-800 mb-3">Output Information</h3>
+            <div className="flex items-center gap-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                  <Music className="w-5 h-5 text-indigo-600" />
+                </div>
+                <div>
+                  <p className="text-xs text-indigo-600 uppercase tracking-wide">Duration</p>
+                  <p className="text-xl font-bold text-indigo-900">{formatDuration(totalDuration)}</p>
+                </div>
+              </div>
+              {estimatedSize && (
+                <>
+                  <div className="h-10 w-px bg-indigo-200" />
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                      <Download className="w-5 h-5 text-purple-600" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-purple-600 uppercase tracking-wide">Est. File Size</p>
+                      <p className="text-xl font-bold text-purple-900">{formatFileSize(estimatedSize)}</p>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Preview Section */}
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <button
+          onClick={() => setShowPreview(!showPreview)}
+          className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+        >
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Eye className="w-5 h-5" />
+            Preview Before Export
+          </h2>
+          {showPreview ? (
+            <ChevronUp className="w-5 h-5 text-gray-400" />
+          ) : (
+            <ChevronDown className="w-5 h-5 text-gray-400" />
+          )}
+        </button>
+        {showPreview && (
+          <div className="px-6 pb-6 border-t border-gray-100">
+            <PreviewPanel
+              settings={{
+                introPosition: settings.introPosition,
+                introTimeMs: settings.introTimeMs,
+                loopMode: settings.loopMode,
+                loopCount: settings.loopCount,
+                aspectRatioHandling: settings.aspectRatioHandling,
+              }}
+              className="mt-4"
+            />
           </div>
         )}
       </div>

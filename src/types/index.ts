@@ -4,4 +4,5 @@ export * from "./video";
 export * from "./music";
 export * from "./category";
 export * from "./export";
+export * from "./preview";
 export * from "./project";

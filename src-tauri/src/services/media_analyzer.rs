@@ -65,8 +65,19 @@ impl MediaAnalyzer {
     pub async fn analyze_audio(&self, path: &Path) -> AppResult<AudioAnalysis> {
         let info = self.ffmpeg.probe(path).await?;
 
-        // Try to extract ID3 tags using symphonia
-        let (title, artist) = self.extract_audio_metadata(path).unwrap_or((None, None));
+        // Try to extract ID3 tags using symphonia (may fail for some formats like WAV)
+        let (title, artist) = match self.extract_audio_metadata(path) {
+            Ok(metadata) => metadata,
+            Err(e) => {
+                tracing::debug!("Could not extract audio metadata from {:?}: {}", path, e);
+                // Fallback: use filename as title
+                let fallback_title = path
+                    .file_stem()
+                    .and_then(|s| s.to_str())
+                    .map(|s| s.to_string());
+                (fallback_title, None)
+            }
+        };
 
         Ok(AudioAnalysis {
             duration_ms: info.duration_ms,

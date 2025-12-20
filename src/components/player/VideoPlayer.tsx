@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Play, Pause, Volume2, VolumeX, Maximize, SkipBack, SkipForward } from "lucide-react";
+import { Play, Pause, Volume2, VolumeX, Maximize, SkipBack, SkipForward, Loader2, AlertCircle } from "lucide-react";
 import { Slider } from "@/components/ui";
 import { formatDuration, cn } from "@/utils";
 import { convertFileSrc } from "@tauri-apps/api/core";
+import { readFile } from "@tauri-apps/plugin-fs";
 
 interface VideoPlayerProps {
   src: string;
@@ -32,24 +33,91 @@ export function VideoPlayer({
   const [isMuted, setIsMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const hideControlsTimeoutRef = useRef<number | null>(null);
 
-  // Convert file path to asset URL
-  const videoSrc = src.startsWith("http") || src.startsWith("blob:")
-    ? src
-    : convertFileSrc(src);
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
 
   const posterSrc = poster
     ? (poster.startsWith("http") || poster.startsWith("blob:") ? poster : convertFileSrc(poster))
     : undefined;
 
-  const togglePlay = useCallback(() => {
+  // Get MIME type from file extension
+  const getMimeType = (filePath: string): string => {
+    const ext = filePath.split('.').pop()?.toLowerCase();
+    switch (ext) {
+      case 'webm': return 'video/webm';
+      case 'mp4': return 'video/mp4';
+      case 'mov': return 'video/quicktime';
+      case 'avi': return 'video/x-msvideo';
+      case 'mkv': return 'video/x-matroska';
+      default: return 'video/mp4';
+    }
+  };
+
+  const [mimeType, setMimeType] = useState<string>('video/mp4');
+
+  // Load video file and create blob URL
+  useEffect(() => {
+    let currentBlobUrl: string | null = null;
+
+    const loadVideo = async () => {
+      setIsLoading(true);
+      setError(null);
+      setIsPlaying(false);
+      setCurrentTime(0);
+      setDuration(0);
+      setBlobUrl(null);
+
+      // If already a URL, use directly
+      if (src.startsWith("http") || src.startsWith("blob:")) {
+        setBlobUrl(src);
+        return;
+      }
+
+      const detectedMimeType = getMimeType(src);
+      setMimeType(detectedMimeType);
+
+      try {
+        // Read file as binary and create blob URL
+        const fileData = await readFile(src);
+        const blob = new Blob([fileData], { type: detectedMimeType });
+        currentBlobUrl = URL.createObjectURL(blob);
+        setBlobUrl(currentBlobUrl);
+
+        // Force reload video element
+        if (videoRef.current) {
+          videoRef.current.load();
+        }
+      } catch (err) {
+        setError(`Failed to load video: ${err}`);
+        setIsLoading(false);
+      }
+    };
+
+    loadVideo();
+
+    // Cleanup blob URL on unmount or src change
+    return () => {
+      if (currentBlobUrl) {
+        URL.revokeObjectURL(currentBlobUrl);
+      }
+    };
+  }, [src]);
+
+  const togglePlay = useCallback(async () => {
     if (!videoRef.current) return;
 
-    if (isPlaying) {
-      videoRef.current.pause();
-    } else {
-      videoRef.current.play();
+    try {
+      if (isPlaying) {
+        videoRef.current.pause();
+      } else {
+        await videoRef.current.play();
+      }
+    } catch (err) {
+      console.error("Error playing video:", err);
+      setError("Failed to play video");
     }
   }, [isPlaying]);
 
@@ -116,7 +184,11 @@ export function VideoPlayer({
 
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
-    const handleLoadedMetadata = () => setDuration(video.duration * 1000);
+    const handleLoadedMetadata = () => {
+      setDuration(video.duration * 1000);
+      setIsLoading(false);
+      setError(null);
+    };
     const handleTimeUpdate = () => {
       const time = video.currentTime * 1000;
       setCurrentTime(time);
@@ -126,12 +198,32 @@ export function VideoPlayer({
       setIsPlaying(false);
       onEnded?.();
     };
+    const handleCanPlay = () => {
+      setIsLoading(false);
+      setError(null);
+    };
+    const handleWaiting = () => setIsLoading(true);
+    const handleError = () => {
+      setIsLoading(false);
+      const errorCode = video.error?.code;
+      const errorMessages: Record<number, string> = {
+        1: "Video loading aborted",
+        2: "Network error while loading video",
+        3: "Video decoding failed",
+        4: "Video format not supported",
+      };
+      setError(errorMessages[errorCode || 0] || "Failed to load video");
+      console.error("Video error:", video.error);
+    };
 
     video.addEventListener("play", handlePlay);
     video.addEventListener("pause", handlePause);
     video.addEventListener("loadedmetadata", handleLoadedMetadata);
     video.addEventListener("timeupdate", handleTimeUpdate);
     video.addEventListener("ended", handleEnded);
+    video.addEventListener("canplay", handleCanPlay);
+    video.addEventListener("waiting", handleWaiting);
+    video.addEventListener("error", handleError);
 
     return () => {
       video.removeEventListener("play", handlePlay);
@@ -139,6 +231,9 @@ export function VideoPlayer({
       video.removeEventListener("loadedmetadata", handleLoadedMetadata);
       video.removeEventListener("timeupdate", handleTimeUpdate);
       video.removeEventListener("ended", handleEnded);
+      video.removeEventListener("canplay", handleCanPlay);
+      video.removeEventListener("waiting", handleWaiting);
+      video.removeEventListener("error", handleError);
     };
   }, [onEnded, onTimeUpdate]);
 
@@ -214,16 +309,34 @@ export function VideoPlayer({
     >
       <video
         ref={videoRef}
-        src={videoSrc}
         poster={posterSrc}
         autoPlay={autoPlay}
         loop={loop}
         className="w-full h-full object-contain"
         onClick={togglePlay}
-      />
+        playsInline
+        preload="metadata"
+      >
+        {blobUrl && <source src={blobUrl} type={mimeType} />}
+      </video>
+
+      {/* Loading overlay */}
+      {isLoading && !error && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+          <Loader2 className="w-10 h-10 text-white animate-spin" />
+        </div>
+      )}
+
+      {/* Error overlay */}
+      {error && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-white">
+          <AlertCircle className="w-10 h-10 mb-2 text-red-400" />
+          <p className="text-sm">{error}</p>
+        </div>
+      )}
 
       {/* Play button overlay */}
-      {!isPlaying && (
+      {!isPlaying && !isLoading && !error && (
         <button
           onClick={togglePlay}
           className="absolute inset-0 flex items-center justify-center bg-black/30 transition-opacity"

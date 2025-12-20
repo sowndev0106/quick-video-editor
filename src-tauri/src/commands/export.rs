@@ -122,7 +122,7 @@ pub async fn start_export(
 
         // Run export
         let intro_ref = intro.as_ref();
-        let result = export_service.export_video(&settings, &video, intro_ref, &music_tracks, tx).await;
+        let result = export_service.export_video(&job_id_clone, &settings, &video, intro_ref, &music_tracks, tx).await;
 
         if let Err(e) = result {
             tracing::error!("Export failed: {}", e);
@@ -351,7 +351,7 @@ pub async fn batch_export(
 
                 // Run export
                 let intro_ref = intro.as_ref();
-                export_service.export_video(&settings, &video, intro_ref, &music_tracks, tx).await
+                export_service.export_video(&job_id, &settings, &video, intro_ref, &music_tracks, tx).await
                     .map_err(|e| e.to_string())
             }.await;
 

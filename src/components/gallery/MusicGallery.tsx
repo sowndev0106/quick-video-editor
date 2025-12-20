@@ -31,9 +31,6 @@ export function MusicGallery() {
     importFolder,
     filters,
     setFilter,
-    selectedIds,
-    toggleSelection,
-    selectMultiple,
     currentPage,
     totalPages,
     setPage,
@@ -43,7 +40,13 @@ export function MusicGallery() {
 
   const { fetchCategories, categories } = useCategoryStore();
   const { musicViewMode, setMusicViewMode, setCategoryManagerOpen } = useUIStore();
-  const { addTrack, selectedTracks } = useSelectionStore();
+  const { addTrack, addTracks, removeTrack, selectedTracks } = useSelectionStore();
+
+  // Create a Set of selected IDs from selectionStore for quick lookup
+  const selectedIds = useMemo(() =>
+    new Set(selectedTracks.map(t => t.id)),
+    [selectedTracks]
+  );
 
   useEffect(() => {
     fetchTracks();
@@ -78,37 +81,36 @@ export function MusicGallery() {
 
   const handleTrackSelect = useCallback((track: MusicTrack, e: React.MouseEvent) => {
     const trackIndex = tracks.findIndex(t => t.id === track.id);
+    const isCurrentlySelected = selectedIds.has(track.id);
 
     if (e.shiftKey && lastSelectedIndexRef.current >= 0) {
       // Shift+click: select range
       const start = Math.min(lastSelectedIndexRef.current, trackIndex);
       const end = Math.max(lastSelectedIndexRef.current, trackIndex);
-      const rangeIds = tracks.slice(start, end + 1).map(t => t.id);
-
-      // Add all tracks in range to selection
-      rangeIds.forEach(id => {
-        const trackInRange = tracks.find(t => t.id === id);
-        if (trackInRange && !selectedTracks.some(t => t.id === id)) {
-          addTrack(trackInRange);
-        }
-      });
-      selectMultiple(rangeIds);
+      const tracksInRange = tracks.slice(start, end + 1);
+      // Add all tracks in range that aren't already selected
+      const newTracks = tracksInRange.filter(t => !selectedIds.has(t.id));
+      if (newTracks.length > 0) {
+        addTracks(newTracks);
+      }
     } else if (e.ctrlKey || e.metaKey) {
       // Ctrl/Cmd+click: toggle single item
-      if (!selectedTracks.some(t => t.id === track.id)) {
+      if (isCurrentlySelected) {
+        removeTrack(track.id);
+      } else {
         addTrack(track);
       }
-      toggleSelection(track.id);
       lastSelectedIndexRef.current = trackIndex;
     } else {
-      // Normal click: select single item
-      if (!selectedTracks.some(t => t.id === track.id)) {
+      // Normal click: toggle single item
+      if (isCurrentlySelected) {
+        removeTrack(track.id);
+      } else {
         addTrack(track);
       }
-      toggleSelection(track.id);
       lastSelectedIndexRef.current = trackIndex;
     }
-  }, [tracks, selectedTracks, addTrack, toggleSelection, selectMultiple]);
+  }, [tracks, selectedIds, addTrack, addTracks, removeTrack]);
 
   // Use virtualization for lists with more than 50 items
   const useVirtualization = tracks.length > 50;

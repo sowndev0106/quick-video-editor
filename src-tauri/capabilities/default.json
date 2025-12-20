@@ -5,6 +5,30 @@
   "windows": ["main"],
   "permissions": [
     "core:default",
-    "opener:default"
+    "opener:default",
+    "dialog:default",
+    "shell:default",
+    {
+      "identifier": "fs:allow-read-file",
+      "allow": [
+        { "path": "$CACHE/**" },
+        { "path": "$HOME/**" },
+        { "path": "$DATA/**" },
+        { "path": "$APPDATA/**" },
+        { "path": "**" }
+      ]
+    },
+    {
+      "identifier": "fs:allow-write-file",
+      "allow": [
+        { "path": "$CACHE/**" },
+        { "path": "$DATA/**" },
+        { "path": "$APPDATA/**" }
+      ]
+    },
+    "fs:allow-exists",
+    "fs:allow-mkdir",
+    "fs:allow-read-dir",
+    "fs:allow-remove"
   ]
 }

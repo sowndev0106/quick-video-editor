@@ -81,7 +81,7 @@ export function pickRandom<T>(array: T[], count: number): T[] {
  */
 export function getFileExtension(filePath: string): string {
   const parts = filePath.split(".");
-  return parts.length > 1 ? parts.pop()?.toLowerCase() || "" : "";
+  return parts.length > 1 ? parts.pop()?.toUpperCase() || "" : "";
 }
 
 /**
