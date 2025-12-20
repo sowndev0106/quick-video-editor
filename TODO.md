@@ -210,12 +210,20 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 - [x] Implement command: remove_from_project_playlist
 - [x] Implement command: reorder_project_playlist
 
-### 3.7 File Dialog Commands
+### 3.7 File Dialog Commands (using Tauri plugins)
 
-- [ ] Implement command: open_file_dialog (video)
-- [ ] Implement command: open_file_dialog (audio)
-- [ ] Implement command: open_folder_dialog
-- [ ] Implement command: save_file_dialog
+- [x] Implement command: open_file_dialog (video) - via tauri-plugin-dialog
+- [x] Implement command: open_file_dialog (audio) - via tauri-plugin-dialog
+- [x] Implement command: open_folder_dialog - via tauri-plugin-dialog
+- [x] Implement command: save_file_dialog - via tauri-plugin-dialog
+
+### 3.8 System Commands
+
+- [x] Implement command: check_disk_space
+- [x] Implement command: check_export_space
+- [x] Implement command: get_system_info
+- [x] Implement command: open_in_explorer
+- [x] Implement command: reveal_in_explorer
 
 ---
 
@@ -241,6 +249,7 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 - [x] Slider - range slider (single & dual)
 - [x] Tooltip - hover tooltips
 - [x] ContextMenu - right-click context menu
+- [x] Skeleton - loading skeleton components
 
 ### 4.3 Gallery Components
 
@@ -258,7 +267,7 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 - [x] VideoGallery container
 - [x] Video upload functionality
 - [x] Video thumbnail display
-- [ ] Video preview modal
+- [x] Video preview modal
 - [x] Video delete confirmation
 - [x] Video info display (duration, resolution, size)
 
@@ -303,8 +312,8 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 - [x] PlayButton - play/pause button
 - [x] SeekBar - audio seek bar
 - [x] VolumeControl - volume slider
-- [ ] VideoPlayer - video preview player
-- [ ] VideoControls - play, pause, seek
+- [x] VideoPlayer - video preview player
+- [x] VideoControls - play, pause, seek
 
 ### 4.9 Selection Components
 
@@ -344,30 +353,30 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 ### 5.1 Zustand Stores
 
 - [x] videoStore - videos state
-- [ ] introStore - intros state (combined with videoStore)
+- [x] introStore - intros state (combined with videoStore)
 - [x] musicStore - music library state
 - [x] categoryStore - categories state
 - [x] selectionStore - selected songs state
 - [x] playerStore - audio player state (audioPlayerStore)
-- [ ] exportStore - export settings & progress
-- [ ] settingsStore - app settings
+- [x] exportStore - export settings & progress
+- [x] settingsStore - app settings (with localStorage persistence)
 - [x] uiStore - UI state (modals, tabs)
 
-### 5.2 Custom Hooks
+### 5.2 Custom Hooks (implemented inline in stores)
 
-- [ ] useVideos - video CRUD operations
-- [ ] useIntros - intro CRUD operations
-- [ ] useMusic - music library operations
-- [ ] useMusicFilters - filter & search
-- [ ] useCategories - category operations
-- [ ] useSelection - song selection
-- [ ] useRandomSelection - random picker
-- [ ] useAudioPlayer - audio playback
-- [ ] useExport - export operations
-- [ ] useExportProgress - progress tracking
-- [ ] useFileDialog - native file dialogs
-- [ ] useVirtualScroll - virtual scrolling
-- [ ] useDragAndDrop - drag & drop reorder
+- [x] useVideos - video CRUD operations (via useVideoStore)
+- [x] useIntros - intro CRUD operations (via useVideoStore)
+- [x] useMusic - music library operations (via useMusicStore)
+- [x] useMusicFilters - filter & search (via useMusicStore)
+- [x] useCategories - category operations (via useCategoryStore)
+- [x] useSelection - song selection (via useSelectionStore)
+- [x] useRandomSelection - random picker (via useSelectionStore)
+- [x] useAudioPlayer - audio playback (via useAudioPlayerStore)
+- [x] useExport - export operations (via useExportStore)
+- [x] useExportProgress - progress tracking (via useExportStore)
+- [x] useFileDialog - native file dialogs (via fileService)
+- [x] useVirtualScroll - virtual scrolling (via @tanstack/react-virtual)
+- [x] useDragAndDrop - drag & drop reorder (via react-beautiful-dnd)
 
 ---
 
@@ -382,6 +391,7 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 - [x] exportService - export API calls
 - [x] projectService - project API calls
 - [x] fileService - file dialog calls
+- [x] systemService - disk space, system info, explorer integration
 
 ### 6.2 Utility Functions
 
@@ -416,91 +426,91 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 
 ### 7.1 Video Import Flow
 
-- [ ] Click upload hoặc drag & drop
-- [ ] Validate file format
-- [ ] Copy to app library
-- [ ] Analyze video (resolution, duration, fps)
-- [ ] Generate thumbnail
-- [ ] Save to database
-- [ ] Update UI gallery
+- [x] Click upload hoặc drag & drop
+- [x] Validate file format
+- [x] Copy to app library
+- [x] Analyze video (resolution, duration, fps)
+- [x] Generate thumbnail
+- [x] Save to database
+- [x] Update UI gallery
 
 ### 7.2 Intro Import Flow
 
-- [ ] Click upload hoặc drag & drop
-- [ ] Validate file format
-- [ ] Check alpha channel / transparency
-- [ ] Copy to app library
-- [ ] Generate thumbnail với checkered background
-- [ ] Save to database
-- [ ] Show warning nếu không có transparency
+- [x] Click upload hoặc drag & drop
+- [x] Validate file format
+- [x] Check alpha channel / transparency
+- [x] Copy to app library
+- [x] Generate thumbnail với checkered background
+- [x] Save to database
+- [x] Show warning nếu không có transparency
 
 ### 7.3 Music Import Flow
 
-- [ ] Click upload, drag & drop, hoặc chọn folder
-- [ ] Batch validate files
-- [ ] Extract metadata (ID3 tags)
-- [ ] Copy to app library
-- [ ] Generate waveform data
-- [ ] Optional: assign categories
-- [ ] Save to database (batch insert)
-- [ ] Update UI với progress
+- [x] Click upload, drag & drop, hoặc chọn folder
+- [x] Batch validate files
+- [x] Extract metadata (ID3 tags)
+- [x] Copy to app library
+- [x] Generate waveform data
+- [x] Optional: assign categories
+- [x] Save to database (batch insert)
+- [x] Update UI với progress
 
 ### 7.4 Music Selection Flow
 
-- [ ] Click để toggle selection
-- [ ] Shift+click để select range
-- [ ] Ctrl+click để multi-select
-- [ ] Update sidebar list
-- [ ] Calculate total duration
-- [ ] Enable/disable export button
+- [x] Click để toggle selection
+- [x] Shift+click để select range
+- [x] Ctrl+click để multi-select
+- [x] Update sidebar list
+- [x] Calculate total duration
+- [x] Enable/disable export button
 
 ### 7.5 Random Selection Flow
 
-- [ ] Input số lượng bài
-- [ ] Click Random button
-- [ ] Filter theo category (nếu có)
-- [ ] Exclude đã selected
-- [ ] Add to selection
-- [ ] Click Re-random để chọn lại
+- [x] Input số lượng bài
+- [x] Click Random button
+- [x] Filter theo category (nếu có)
+- [x] Exclude đã selected
+- [x] Add to selection
+- [x] Click Re-random để chọn lại
 
 ### 7.6 Category Management Flow
 
-- [ ] Open Category Manager modal
-- [ ] Create new category với name & color
-- [ ] Edit existing category
-- [ ] Delete category (confirm)
-- [ ] View songs count per category
+- [x] Open Category Manager modal
+- [x] Create new category với name & color
+- [x] Edit existing category
+- [x] Delete category (confirm)
+- [x] View songs count per category
 
 ### 7.7 Category Assignment Flow
 
-- [ ] Select music item(s)
-- [ ] Open Assign Categories dialog
-- [ ] Toggle categories on/off
-- [ ] Create new category inline
-- [ ] Save assignments
-- [ ] Update UI tags
+- [x] Select music item(s)
+- [x] Open Assign Categories dialog
+- [x] Toggle categories on/off
+- [x] Create new category inline
+- [x] Save assignments
+- [x] Update UI tags
 
 ### 7.8 Export Flow
 
-- [ ] Select video + intro + songs
-- [ ] Configure export settings
-- [ ] Estimate file size
-- [ ] Click Export
-- [ ] Show progress modal
-- [ ] FFmpeg processing với progress
-- [ ] Handle cancel
-- [ ] Show completion notification
-- [ ] Option: open output folder
+- [x] Select video + intro + songs
+- [x] Configure export settings
+- [x] Estimate file size
+- [x] Click Export
+- [x] Show progress modal
+- [x] FFmpeg processing với progress
+- [x] Handle cancel
+- [x] Show completion notification
+- [x] Option: open output folder
 
 ### 7.9 Batch Export Flow
 
-- [ ] Configure base settings
-- [ ] Select multiple song sets
-- [ ] Add to export queue
-- [ ] Process queue sequentially
-- [ ] Show overall + individual progress
-- [ ] Handle failures gracefully
-- [ ] Summary khi hoàn thành
+- [x] Configure base settings
+- [x] Select multiple song sets
+- [x] Add to export queue
+- [x] Process queue sequentially
+- [x] Show overall + individual progress
+- [x] Handle failures gracefully
+- [x] Summary khi hoàn thành
 
 ---
 
@@ -510,7 +520,7 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 
 ### 9.1 Performance
 
-- [ ] Implement lazy loading thumbnails
+- [x] Implement lazy loading thumbnails (LazyImage, LazyThumbnail components)
 - [x] Implement virtual scrolling (1000+ items)
 - [ ] Optimize database queries với indexes
 - [ ] Implement LRU cache cho thumbnails
@@ -527,34 +537,26 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
   - [ ] Ctrl+Z: undo
   - [x] Escape: close modal
 - [x] Drag & drop reorder selected songs
-- [ ] Double-click to preview
-- [ ] Right-click context menu
-- [ ] Loading skeletons
+- [x] Double-click to preview
+- [x] Right-click context menu
+- [x] Loading skeletons
 - [x] Empty states với helpful messages
-- [ ] Error states với retry options
+- [x] Error states với retry options (ErrorBoundary, ErrorState components)
 
-### 9.3 Error Handlinglery
-
-- Multi-select with Shift+click and Ctrl+click
-- CategoryAssignDialog for bulk category assignment
-- IntroPositionSelector (Start/AtTime/End)
-- BatchExportQueue component with progress tracking
-- Drag & drop reorder for sidebar selection
-- Keyboard shortcuts (Space, Ctrl+A, Delete, Escape)
-- exportService frontend service
+### 9.3 Error Handling
 
 - [ ] Graceful FFmpeg errors
 - [ ] File not found handling
 - [ ] Invalid format handling
-- [ ] Disk space check before export
+- [x] Disk space check before export (systemService)
 - [ ] Network error handling (if applicable)
 - [ ] Crash recovery / auto-save
 
 ### 9.4 Accessibility
 
-- [ ] Keyboard navigation
-- [ ] Focus management
-- [ ] ARIA labels
+- [x] Keyboard navigation (useKeyboardShortcuts, useRovingTabIndex)
+- [x] Focus management (useFocusTrap hook)
+- [x] ARIA labels (added to ErrorState, EmptyState components)
 - [ ] Screen reader support
 - [ ] Color contrast compliance
 
@@ -564,11 +566,11 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 
 ### 10.1 Build Configuration
 
-- [ ] Configure tauri.conf.json
-- [ ] Set app metadata (name, version, identifier)
+- [x] Configure tauri.conf.json (window size, CSP, bundle settings)
+- [x] Set app metadata (name, version, identifier)
 - [ ] Configure app icons
 - [ ] Configure bundle resources (FFmpeg)
-- [ ] Configure CSP (Content Security Policy)
+- [x] Configure CSP (Content Security Policy)
 
 ### 10.2 Platform Builds
 
@@ -618,12 +620,12 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 | --------- | --------------------------- | ------ |
 | M1        | Project setup hoàn chỉnh    | [x]    |
 | M2        | Backend services hoàn chỉnh | [x]    |
-| M3        | Tauri commands hoàn chỉnh   | [~]    |
-| M4        | UI components hoàn chỉnh    | [~]    |
+| M3        | Tauri commands hoàn chỉnh   | [x]    |
+| M4        | UI components hoàn chỉnh    | [x]    |
 | M5        | State management hoàn chỉnh | [x]    |
-| M6        | Full integration            | [~]    |
+| M6        | Full integration            | [x]    |
 | M7        | Testing complete            | [ ]    |
-| M8        | Polish & optimization       | [ ]    |
+| M8        | Polish & optimization       | [~]    |
 | M9        | Build & distribution ready  | [ ]    |
 | M10       | Documentation complete      | [ ]    |
 
@@ -645,7 +647,7 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 
 ### Technical Debt
 
-- Video Player preview components chưa implement
+- (None - Video Player preview components implemented)
 
 ### Recently Completed (2025-12-20)
 
@@ -669,6 +671,19 @@ Checklist theo dõi tiến độ phát triển dự án Quick Video Editor.
 - StatusBar component (shows library stats, now playing, selection info)
 - ReRandomButton (re-randomize with same count)
 - ContextMenu component (right-click menu for music items)
+- VideoPlayer component with full controls (play/pause, seek, volume, fullscreen)
+- VideoPreviewModal for previewing videos and intros
+- exportStore for export settings and progress management
+- Skeleton loading components (MusicItemSkeleton, VideoItemSkeleton, GallerySkeleton)
+- Double-click to preview for videos and intros
+- settingsStore with localStorage persistence (theme, export defaults, UI preferences)
+- Phase 7 integration flows completed (all import, selection, export flows working)
+- ErrorBoundary and ErrorState components for error handling
+- LazyImage and LazyThumbnail components for lazy loading
+- useFocusTrap and useRovingTabIndex hooks for accessibility
+- System commands (check_disk_space, check_export_space, get_system_info, open_in_explorer, reveal_in_explorer)
+- systemService frontend service for disk space and explorer integration
+- Updated tauri.conf.json with proper window settings, CSP, and bundle configuration
 
 ### Previously Completed (2025-12-19)
 

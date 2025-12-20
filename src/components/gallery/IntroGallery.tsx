@@ -1,11 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Upload, Grid, List, Trash2, Film, AlertTriangle } from "lucide-react";
 import { open } from "@tauri-apps/plugin-dialog";
 import toast from "react-hot-toast";
 import { useVideoStore, useUIStore } from "@/stores";
-import { Button } from "@/components/ui";
+import { Button, GallerySkeleton } from "@/components/ui";
 import { IntroGalleryItem } from "./IntroGalleryItem";
+import { VideoPreviewModal } from "./VideoPreviewModal";
 import { cn, formatDuration } from "@/utils";
+import type { Intro } from "@/types";
 
 export function IntroGallery() {
   const {
@@ -20,10 +22,15 @@ export function IntroGallery() {
   } = useVideoStore();
 
   const { introViewMode, setIntroViewMode } = useUIStore();
+  const [previewIntro, setPreviewIntro] = useState<Intro | null>(null);
 
   useEffect(() => {
     fetchIntros();
   }, []);
+
+  const handleDoubleClick = (intro: Intro) => {
+    setPreviewIntro(intro);
+  };
 
   const handleImportIntro = async () => {
     const files = await open({
@@ -140,9 +147,7 @@ export function IntroGallery() {
 
       {/* Intro grid/list */}
       {isLoading ? (
-        <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
-        </div>
+        <GallerySkeleton count={8} type="video" />
       ) : intros.length === 0 ? (
         <div className="text-center py-12 text-gray-500">
           <Film className="w-12 h-12 mx-auto mb-4 text-gray-300" />
@@ -165,10 +170,19 @@ export function IntroGallery() {
               viewMode={introViewMode}
               onSelect={() => selectIntro(intro.id === selectedIntroId ? null : intro.id)}
               onDelete={() => handleDeleteIntro(intro.id)}
+              onDoubleClick={() => handleDoubleClick(intro)}
             />
           ))}
         </div>
       )}
+
+      {/* Intro Preview Modal */}
+      <VideoPreviewModal
+        isOpen={!!previewIntro}
+        onClose={() => setPreviewIntro(null)}
+        video={previewIntro}
+        type="intro"
+      />
     </div>
   );
 }

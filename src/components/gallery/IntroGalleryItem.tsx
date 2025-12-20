@@ -9,6 +9,7 @@ interface IntroGalleryItemProps {
   viewMode: "grid" | "list";
   onSelect: () => void;
   onDelete: () => void;
+  onDoubleClick?: () => void;
 }
 
 export function IntroGalleryItem({
@@ -17,6 +18,7 @@ export function IntroGalleryItem({
   viewMode,
   onSelect,
   onDelete,
+  onDoubleClick,
 }: IntroGalleryItemProps) {
   const thumbnailUrl = intro.thumbnailPath ? convertFileSrc(intro.thumbnailPath) : null;
 
@@ -24,6 +26,7 @@ export function IntroGalleryItem({
     return (
       <div
         onClick={onSelect}
+        onDoubleClick={onDoubleClick}
         className={cn(
           "flex items-center gap-4 p-3 rounded-lg cursor-pointer border transition-all",
           isSelected
@@ -92,6 +95,7 @@ export function IntroGalleryItem({
   return (
     <div
       onClick={onSelect}
+      onDoubleClick={onDoubleClick}
       className={cn(
         "relative rounded-lg overflow-hidden cursor-pointer border transition-all group",
         isSelected

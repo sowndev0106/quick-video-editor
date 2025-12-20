@@ -56,16 +56,20 @@ export function VideoPreviewModal({
             label="Resolution"
             value={`${video.width}x${video.height}`}
           />
-          <InfoItem
-            icon={<Film className="w-4 h-4" />}
-            label="FPS"
-            value={`${video.fps} fps`}
-          />
-          <InfoItem
-            icon={<FileVideo className="w-4 h-4" />}
-            label="Size"
-            value={formatFileSize(video.fileSize)}
-          />
+          {"fps" in video && (
+            <InfoItem
+              icon={<Film className="w-4 h-4" />}
+              label="FPS"
+              value={`${video.fps} fps`}
+            />
+          )}
+          {"fileSize" in video && (
+            <InfoItem
+              icon={<FileVideo className="w-4 h-4" />}
+              label="Size"
+              value={formatFileSize(video.fileSize)}
+            />
+          )}
         </div>
 
         {/* Intro-specific info */}

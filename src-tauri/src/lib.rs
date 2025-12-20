@@ -83,6 +83,12 @@ pub fn run() {
             commands::add_to_project_playlist,
             commands::remove_from_project_playlist,
             commands::reorder_project_playlist,
+            // System commands
+            commands::check_disk_space,
+            commands::check_export_space,
+            commands::get_system_info,
+            commands::open_in_explorer,
+            commands::reveal_in_explorer,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

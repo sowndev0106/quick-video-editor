@@ -1,11 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Upload, Grid, List, Trash2, Video as VideoIcon } from "lucide-react";
 import { open } from "@tauri-apps/plugin-dialog";
 import toast from "react-hot-toast";
 import { useVideoStore, useUIStore } from "@/stores";
-import { Button } from "@/components/ui";
+import { Button, GallerySkeleton } from "@/components/ui";
 import { VideoGalleryItem } from "./VideoGalleryItem";
+import { VideoPreviewModal } from "./VideoPreviewModal";
 import { cn, formatDuration, formatFileSize } from "@/utils";
+import type { Video } from "@/types";
 
 export function VideoGallery() {
   const {
@@ -20,10 +22,15 @@ export function VideoGallery() {
   } = useVideoStore();
 
   const { videoViewMode, setVideoViewMode } = useUIStore();
+  const [previewVideo, setPreviewVideo] = useState<Video | null>(null);
 
   useEffect(() => {
     fetchVideos();
   }, []);
+
+  const handleDoubleClick = (video: Video) => {
+    setPreviewVideo(video);
+  };
 
   const handleImportVideo = async () => {
     const files = await open({
@@ -119,9 +126,7 @@ export function VideoGallery() {
 
       {/* Video grid/list */}
       {isLoading ? (
-        <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
-        </div>
+        <GallerySkeleton count={8} type="video" />
       ) : videos.length === 0 ? (
         <div className="text-center py-12 text-gray-500">
           <VideoIcon className="w-12 h-12 mx-auto mb-4 text-gray-300" />
@@ -144,10 +149,19 @@ export function VideoGallery() {
               viewMode={videoViewMode}
               onSelect={() => selectVideo(video.id === selectedVideoId ? null : video.id)}
               onDelete={() => handleDeleteVideo(video.id)}
+              onDoubleClick={() => handleDoubleClick(video)}
             />
           ))}
         </div>
       )}
+
+      {/* Video Preview Modal */}
+      <VideoPreviewModal
+        isOpen={!!previewVideo}
+        onClose={() => setPreviewVideo(null)}
+        video={previewVideo}
+        type="video"
+      />
     </div>
   );
 }
